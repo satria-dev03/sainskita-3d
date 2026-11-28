@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0284c7" />
+    <title>SainsKita 3D — World Explorer IPAS Kelas VI</title>
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/icon-192.svg" />
+  </head>
+  <body>
+    <canvas id="game-canvas"></canvas>
+
+    <!-- MAIN MENU -->
+    <div id="main-menu" class="overlay-screen">
+      <div class="menu-card">
+        <div class="badge-pill">KURIKULUM MERDEKA • IPAS KELAS VI SD</div>
+        <h1 class="game-title">SAINSKITA 3D</h1>
+        <p class="game-subtitle">World Explorer: Petualangan 6 Dunia IPAS</p>
+
+        <div id="save-preview" class="save-preview hidden"></div>
+
+        <div class="menu-buttons">
+          <button id="btn-start" class="btn btn-primary">Mulai Petualangan</button>
+          <button id="btn-continue" class="btn btn-secondary" disabled>Lanjutkan</button>
+          <div class="menu-grid">
+            <button id="btn-char-select" class="btn btn-accent">Pilih Karakter</button>
+            <button id="btn-world-map" class="btn btn-info">Peta Dunia</button>
+            <button id="btn-badges" class="btn btn-warning">Koleksi Lencana</button>
+            <button id="btn-settings" class="btn btn-neutral">Pengaturan</button>
+          </div>
+          <button id="btn-about" class="btn btn-neutral">Tentang Game</button>
+          <button id="btn-install-pwa" class="btn btn-install hidden">📲 Pasang Aplikasi (PWA)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: PILIH KARAKTER -->
+    <div id="modal-character" class="modal hidden">
+      <div class="modal-box">
+        <h2>Pilih Penjelajah Sains</h2>
+        <p class="modal-desc">Keduanya memiliki kemampuan seimbang untuk menjelajahi Pulau Pengetahuan.</p>
+        <div class="char-grid">
+          <div class="char-card selected" data-char="Raka">
+            <div class="char-avatar raka-avatar">🧑🏽‍🔬</div>
+            <h3>Raka</h3>
+            <p>Penjelajah ceria dengan topi rimba hijau & ransel petualang.</p>
+          </div>
+          <div class="char-card" data-char="Nara">
+            <div class="char-avatar nara-avatar">👧🏽‍🔬</div>
+            <h3>Nara</h3>
+            <p>Penjelajah tangguh dengan topi kuning cerah & semangat riset tinggi.</p>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-confirm-char" class="btn btn-primary">Gunakan Karakter & Masuk Dunia</button>
+          <button class="btn btn-neutral btn-close-modal">Batal</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: PETA DUNIA -->
+    <div id="modal-world-map" class="modal hidden">
+      <div class="modal-box">
+        <h2>Peta Pulau Pengetahuan (6 Dunia IPAS)</h2>
+        <div id="world-list" class="world-list"></div>
+        <div class="modal-actions">
+          <button class="btn btn-neutral btn-close-modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: KOLEKSI LENCANA -->
+    <div id="modal-badges" class="modal hidden">
+      <div class="modal-box">
+        <h2>Koleksi Lencana Prestasi</h2>
+        <div id="badge-list" class="badge-list"></div>
+        <div class="modal-actions">
+          <button class="btn btn-neutral btn-close-modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: PENGATURAN -->
+    <div id="modal-settings" class="modal hidden">
+      <div class="modal-box">
+        <h2>Pengaturan Permainan</h2>
+        <div class="setting-row">
+          <label for="select-quality">Kualitas Grafis 3D</label>
+          <select id="select-quality">
+            <option value="low">Rendah (Hemat Baterai HP)</option>
+            <option value="medium" selected>Sedang (Seimbang)</option>
+            <option value="high">Tinggi (Bayangan Tajam)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="range-sensitivity">Sensitivitas Kamera</label>
+          <input id="range-sensitivity" type="range" min="0.4" max="2.0" step="0.1" value="1.0" />
+        </div>
+        <div class="setting-row">
+          <button id="btn-reset-save" class="btn btn-danger">Hapus Progres Tersimpan</button>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-neutral btn-close-modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: TENTANG GAME -->
+    <div id="modal-about" class="modal hidden">
+      <div class="modal-box">
+        <h2>Tentang SainsKita 3D</h2>
+        <p style="line-height: 1.6; color: #334155; font-size: 14px;">
+          <strong>SainsKita 3D — World Explorer</strong> adalah game petualangan edukatif 3D berbasis Web PWA
+          yang dirancang berdasarkan Buku Siswa <em>Ilmu Pengetahuan Alam dan Sosial (IPAS) Kelas VI SD/MI Kurikulum Merdeka</em>.
+          Jelajahi 6 dunia tematik, selesaikan misi eksplorasi, dan raih lencana penjelajah sains!
+        </p>
+        <div class="modal-actions">
+          <button class="btn btn-neutral btn-close-modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- IN-GAME HUD -->
+    <div id="game-hud" class="hidden">
+      <div class="hud-top">
+        <div class="player-card">
+          <div class="player-header">
+            <span id="hud-char-name">Raka</span>
+            <span class="level-badge">Level <strong id="hud-level">1</strong></span>
+          </div>
+          <div class="xp-bar-bg">
+            <div id="hud-xp-fill" class="xp-bar-fill" style="width: 0%"></div>
+          </div>
+          <div class="stats-row">
+            <span>🪙 <strong id="hud-coins">0</strong></span>
+            <span>⭐ <strong id="hud-stars">0</strong></span>
+            <span>✨ <strong id="hud-xp">0</strong> XP</span>
+          </div>
+        </div>
+
+        <div class="mission-card">
+          <div class="mission-tag">MISI AKTIF</div>
+          <div id="hud-mission-title" class="mission-title">Misi 1: Penjelajah Baru</div>
+          <div id="hud-mission-step" class="mission-step">Temui Profesor Sains di Explorer Camp.</div>
+        </div>
+
+        <div class="hud-actions">
+          <button id="btn-hud-map" class="icon-btn" title="Peta Dunia">🗺️</button>
+          <button id="btn-hud-pause" class="icon-btn" title="Jeda">⏸️</button>
+        </div>
+      </div>
+
+      <div id="interaction-prompt" class="interaction-prompt hidden">
+        <span id="prompt-text">Tekan [E] untuk berinteraksi</span>
+      </div>
+
+      <!-- DIALOGUE & CHALLENGE PANEL -->
+      <div id="dialogue-panel" class="dialogue-panel hidden">
+        <div class="dialogue-header">
+          <strong id="dialogue-speaker">Profesor Sains</strong>
+          <button id="btn-close-dialogue" class="close-x">✕</button>
+        </div>
+        <div id="dialogue-body" class="dialogue-body"></div>
+        <div id="dialogue-interactive-area" class="dialogue-interactive hidden"></div>
+        <div id="dialogue-footer" class="dialogue-footer">
+          <button id="btn-dialogue-next" class="btn btn-primary">Lanjut ▶</button>
+        </div>
+      </div>
+
+      <!-- MOBILE TOUCH CONTROLS -->
+      <div id="mobile-controls" class="mobile-controls">
+        <div id="joystick-zone" class="joystick-zone">
+          <div id="joystick-base" class="joystick-base">
+            <div id="joystick-stick" class="joystick-stick"></div>
+          </div>
+        </div>
+        <div class="action-buttons">
+          <button id="btn-touch-sprint" class="touch-btn sprint-btn">Lari</button>
+          <button id="btn-touch-jump" class="touch-btn jump-btn">Lompat</button>
+          <button id="btn-touch-interact" class="touch-btn interact-btn">Interaksi</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE MENU -->
+    <div id="pause-menu" class="modal hidden">
+      <div class="modal-box">
+        <h2>Permainan Dijeda</h2>
+        <div class="menu-buttons">
+          <button id="btn-resume" class="btn btn-primary">Lanjutkan Bermain</button>
+          <button id="btn-save-now" class="btn btn-secondary">Simpan Progres Sekarang</button>
+          <button id="btn-back-main" class="btn btn-neutral">Kembali ke Menu Utama</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-notification" class="toast hidden"></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

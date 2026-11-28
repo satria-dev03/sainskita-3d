@@ -1,0 +1,24 @@
+{
+  "name": "SainsKita 3D — World Explorer IPAS Kelas VI",
+  "short_name": "SainsKita 3D",
+  "description": "Game Petualangan Edukasi 3D IPAS Kelas VI SD Kurikulum Merdeka",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0284c7",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

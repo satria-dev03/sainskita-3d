@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="100" fill="#10b981" />
+  <circle cx="256" cy="256" r="180" fill="#fef08a" />
+  <path d="M256 110 L295 215 L405 215 L315 280 L350 385 L256 320 L162 385 L197 280 L107 215 L217 215 Z" fill="#0284c7" />
+  <text x="256" y="465" font-family="sans-serif" font-weight="bold" font-size="44" fill="#ffffff" text-anchor="middle">IPAS 6</text>
+</svg>
