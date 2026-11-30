@@ -17,7 +17,14 @@ import { DigestiveLabArea } from '../world/DigestiveLabArea';
 import { ExplorerCampWorld } from '../world/ExplorerCampWorld';
 import { HealthClinicArea } from '../world/HealthClinicArea';
 import { HealthyMarketArea } from '../world/HealthyMarketArea';
-
+import {
+  BAB2_QUIZ_QUESTIONS,
+  BREATHING_MECHANISMS_DETAIL,
+  RESPIRATORY_CLINIC_CASES,
+  RESPIRATORY_INFO_BOARD_LINES,
+  RESPIRATORY_ORGANS_DETAIL
+} from '../data/bab2Data';
+import { BreathingWorld } from '../world/BreathingWorld';
 export class GameEngine {
   private renderer: THREE.WebGLRenderer;
   private scene: THREE.Scene;
@@ -28,6 +35,8 @@ export class GameEngine {
   private labArea: DigestiveLabArea;
   private marketArea: HealthyMarketArea;
   private clinicArea: HealthClinicArea;
+  private breathingWorld!: BreathingWorld;
+  private currentWorldId: 1 | 2 = 1;
   private player: PlayerCharacter | null = null;
   private cameraController: CameraController;
   private inputManager: InputManager;
@@ -70,7 +79,9 @@ export class GameEngine {
       this.marketArea.group,
       this.clinicArea.group
     );
-
+    this.breathingWorld = new BreathingWorld();
+    this.breathingWorld.group.visible = false;
+    this.scene.add(this.breathingWorld.group);
     this.cameraController = new CameraController(this.camera);
     this.inputManager = new InputManager(canvas, this.cameraController);
 
@@ -158,7 +169,9 @@ export class GameEngine {
       this.uiManager.syncSaveOnMenu(null);
       this.uiManager.showToast('Progres tersimpan berhasil dihapus.');
     };
-
+    this.uiManager.onSelectWorld = (worldId) => {
+      this.switchWorld(worldId);
+    };
     this.inputManager.onJump = () => {
       if (this.isPlaying && this.player) this.player.jump();
     };
@@ -213,7 +226,35 @@ export class GameEngine {
     this.uiManager.updateHUD(this.saveData, this.missionSystem.getStatusView());
     this.isPlaying = true;
   }
+   public switchWorld(worldId: 1 | 2): void {
+    this.currentWorldId = worldId;
+    const isW1 = worldId === 1;
 
+    this.campWorld.group.visible = isW1;
+    this.labArea.group.visible = isW1;
+    this.marketArea.group.visible = isW1;
+    this.clinicArea.group.visible = isW1;
+    this.breathingWorld.group.visible = !isW1;
+
+    if (isW1) {
+      this.scene.background = new THREE.Color(0x7dd3fc);
+      this.scene.fog = new THREE.Fog(0x7dd3fc, 65, 165);
+      this.interactionSystem.setObjects([
+        ...this.campWorld.interactables,
+        ...this.labArea.interactables,
+        ...this.marketArea.interactables,
+        ...this.clinicArea.interactables
+      ]);
+      if (this.player) this.player.group.position.set(0, 0, 6);
+      this.uiManager.showToast('Memasuki World 1 — Healthy Body Island');
+    } else {
+      this.scene.background = new THREE.Color(0xa5f3fc);
+      this.scene.fog = new THREE.Fog(0xa5f3fc, 65, 165);
+      this.interactionSystem.setObjects(this.breathingWorld.interactables);
+      if (this.player) this.player.group.position.set(0, 0, 6);
+      this.uiManager.showToast('Memasuki World 2 — Breathing World!');
+    }
+  }
   private handleInteraction(): void {
     const target = this.interactionSystem.nearestObject;
     if (!target || !this.player) return;
@@ -348,6 +389,65 @@ export class GameEngine {
     if (target.id === 'knowledge_gate_bab1') {
       this.handleKnowledgeGate();
     }
+    // --- INTERAKSI WORLD 2: BREATHING WORLD ---
+    if (target.id === 'npc_dr_aero') {
+      this.uiManager.openDialogue('Dr. Aero', [
+        `Selamat datang di World 2 — Breathing World, ${this.saveData.character}!`,
+        'Di pulau ini kita akan menjelajahi organ pernapasan manusia di Laboratorium Paru-Paru (Utara) dan Klinik Udara Bersih (Barat).'
+      ]);
+      return;
+    }
+
+    if (target.id === 'board_breathing') {
+      this.uiManager.openDialogue(target.name, RESPIRATORY_INFO_BOARD_LINES);
+      return;
+    }
+
+    if (target.id === 'portal_back_world1') {
+      this.switchWorld(1);
+      return;
+    }
+
+    if (target.id.startsWith('resp_organ_')) {
+      const key = target.id.replace('resp_organ_', '');
+      const detail = RESPIRATORY_ORGANS_DETAIL.find((d) => d.id === key);
+      if (detail) {
+        this.uiManager.openDialogue(`Laboratorium Pernapasan — ${detail.name}`, detail.explanation);
+      }
+      return;
+    }
+
+    if (target.id === 'sim_breathing_mechanism') {
+      this.uiManager.openDialogue(
+        BREATHING_MECHANISMS_DETAIL[0].title,
+        BREATHING_MECHANISMS_DETAIL[0].steps
+      );
+      return;
+    }
+
+    if (target.id.startsWith('resp_clinic_')) {
+      const key = target.id.replace('resp_clinic_', '');
+      const item = RESPIRATORY_CLINIC_CASES.find((c) => c.id === key);
+      if (item) {
+        this.uiManager.openDialogue(item.title, item.explanation);
+      }
+      return;
+    }
+
+    if (target.id === 'gate_quiz_bab2') {
+      const q = BAB2_QUIZ_QUESTIONS[0];
+      this.uiManager.openDialogue('Ujian Akhir World 2 — Breathing Gate', [
+        `Pertanyaan Evaluasi Bab 2: ${q.question}`,
+        `Jawaban Benar: ${q.options[q.correctIndex]} — Selamat! Kamu telah menguasai dasar Sistem Pernapasan Manusia (+150 XP, +50 Koin)!`
+      ], () => {
+        this.saveData.xp += 150;
+        this.saveData.coins += 50;
+        this.saveData.level = Math.floor(this.saveData.xp / 100) + 1;
+        this.uiManager.updateHUD(this.saveData, this.missionSystem.getStatusView());
+        this.persistProgress(true);
+      });
+      return;
+    }
   }
 
   private handleDoctorDialogue(): void {
@@ -367,6 +467,16 @@ export class GameEngine {
   }
 
   private handleKnowledgeGate(): void {
+    if (this.saveData.completedMissions.includes('misi_5')) {
+      this.uiManager.openDialogue(
+        'Portal World 2 — Breathing World',
+        [
+          'Segel World 2 telah terbuka! Apakah kamu siap berangkat menuju Breathing World untuk mempelajari Sistem Pernapasan Manusia?'
+        ],
+        () => this.switchWorld(2)
+      );
+      return;
+    }
     if (!this.missionSystem.hasInspectedAllClinicCases()) {
       const count = this.saveData.inspectedClinicCases.length;
       this.uiManager.openDialogue('Knowledge Gate Terkunci', [
@@ -622,24 +732,32 @@ export class GameEngine {
 
     if (this.isPlaying && this.player) {
       const moveDir = this.inputManager.getMovementVector(this.cameraController);
-      const allColliders = [
-        ...this.campWorld.colliders,
-        ...this.labArea.colliders,
-        ...this.marketArea.colliders,
-        ...this.clinicArea.colliders
-      ];
+      const allColliders =
+        this.currentWorldId === 1
+          ? [
+              ...this.campWorld.colliders,
+              ...this.labArea.colliders,
+              ...this.marketArea.colliders,
+              ...this.clinicArea.colliders
+            ]
+          : this.breathingWorld.colliders;
+
       this.player.update(
         dt,
         moveDir,
         this.inputManager.isRunning,
         allColliders,
-        this.campWorld.islandRadius
+        this.campWorld.islandRadius,
+        this.currentWorldId
       );
       this.cameraController.update(dt, this.player.group.position);
       this.campWorld.professor.update(dt, this.player.group.position);
       this.labArea.update(dt);
       this.marketArea.update(dt);
       this.clinicArea.update(dt);
+      if (this.currentWorldId === 2) {
+        this.breathingWorld.update(dt);
+      }
 
       const near = this.interactionSystem.update(this.player.group.position);
       this.uiManager.setInteractionPrompt(near ? near.promptText : null);

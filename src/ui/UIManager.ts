@@ -23,6 +23,7 @@ export class UIManager {
   public onSensitivityChange?: (val: number) => void;
   public onSaveManual?: () => void;
   public onResetSave?: () => void;
+  public onSelectWorld?: (worldId: 1 | 2) => void;
 
   constructor() {
     this.bindMenuEvents();
@@ -142,12 +143,20 @@ export class UIManager {
     container.innerHTML = SIX_WORLDS_DATA.map((w) => {
       const unlocked = w.unlocked || (w.id === 2 && this.isWorld2Unlocked);
       return `
-        <div class="world-item ${unlocked ? 'unlocked' : 'locked'}">
+        <div class="world-item ${unlocked ? 'unlocked' : 'locked'}" data-world-id="${w.id}" style="${unlocked ? 'cursor:pointer;' : ''}">
           <strong>${unlocked ? '🟢' : '🔒'} ${w.title}</strong>
           <p style="font-size:12px; margin-top:4px; color:#334155;">${w.subtitle}</p>
         </div>
       `;
     }).join('');
+
+    container.querySelectorAll<HTMLElement>('.world-item.unlocked').forEach((el) => {
+      el.addEventListener('click', () => {
+        const id = Number(el.dataset.worldId) as 1 | 2;
+        this.closeAllModals();
+        this.onSelectWorld?.(id);
+      });
+    });
   }
 
   public renderBadges(earnedIds: string[]): void {

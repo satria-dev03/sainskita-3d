@@ -9,6 +9,11 @@ export class InteractionSystem {
     this.objects = objects;
   }
 
+  public setObjects(objects: InteractableObject[]): void {
+    this.objects = objects;
+    this.nearestObject = null;
+  }
+
   public update(playerPos: THREE.Vector3): InteractableObject | null {
     let closest: InteractableObject | null = null;
     let bestDist = Infinity;

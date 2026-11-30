@@ -508,8 +508,26 @@ export class PlayerCharacter {
     }
   }
 
-  private isInsideWalkableZone(x: number, z: number, islandRadius: number): boolean {
-    // 1. Pulau Explorer Camp
+  private isInsideWalkableZone(
+    x: number,
+    z: number,
+    islandRadius: number,
+    worldId: 1 | 2 = 1
+  ): boolean {
+    if (worldId === 2) {
+      // 1. Pulau Oxygen Basecamp (radius ~28)
+      const inOxygenCamp = Math.hypot(x, z) < 26.5;
+      // 2. Jembatan Utara -> Laboratorium Paru-Paru
+      const onNorthBridgeW2 = Math.abs(x) <= 2.1 && z <= -24 && z >= -36;
+      const inLungLab = Math.abs(x) <= 16.5 && z <= -34.5 && z >= -61.5;
+      // 3. Jembatan Barat -> Klinik Udara Bersih
+      const onWestBridgeW2 = Math.abs(z) <= 2.1 && x <= -26 && x >= -40;
+      const inAirClinic = x <= -38.5 && x >= -65.5 && Math.abs(z) <= 13.5;
+
+      return inOxygenCamp || onNorthBridgeW2 || inLungLab || onWestBridgeW2 || inAirClinic;
+    }
+
+    // 1. Pulau Explorer Camp (World 1)
     const inCamp = Math.hypot(x, z) < islandRadius - 1.5;
     // 2. Jembatan Utara -> Digestive Laboratory
     const onNorthBridge = Math.abs(x) <= 2.1 && z <= -15 && z >= -25;
@@ -529,7 +547,8 @@ export class PlayerCharacter {
     moveDir: THREE.Vector3,
     isRunning: boolean,
     colliders: ColliderBox[],
-    islandRadius: number
+    islandRadius: number,
+    worldId: 1 | 2 = 1
   ): void {
     const speed = isRunning ? 9.5 : 5.4;
     const isMoving = moveDir.lengthSq() > 0.001;
@@ -545,13 +564,13 @@ export class PlayerCharacter {
       const nextZ = this.group.position.z + moveDir.z * speed * dt;
 
       if (
-        this.isInsideWalkableZone(nextX, this.group.position.z, islandRadius) &&
+        this.isInsideWalkableZone(nextX, this.group.position.z, islandRadius, worldId) &&
         !this.checkCollision(nextX, this.group.position.z, colliders)
       ) {
         this.group.position.x = nextX;
       }
       if (
-        this.isInsideWalkableZone(this.group.position.x, nextZ, islandRadius) &&
+        this.isInsideWalkableZone(this.group.position.x, nextZ, islandRadius, worldId) &&
         !this.checkCollision(this.group.position.x, nextZ, colliders)
       ) {
         this.group.position.z = nextZ;
