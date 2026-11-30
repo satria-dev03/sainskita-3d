@@ -17,6 +17,7 @@ export interface GameSettings {
 export interface SaveData {
   id: string;
   character: CharacterId;
+  playerName?: string;
   position: PlayerPosition;
   xp: number;
   level: number;

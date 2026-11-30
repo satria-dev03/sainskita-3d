@@ -136,9 +136,10 @@ export class GameEngine {
       this.renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    this.uiManager.onStartNewGame = async (char: CharacterId) => {
+    this.uiManager.onStartNewGame = async (char: CharacterId, playerName: string) => {
       this.saveData = structuredClone(DEFAULT_SAVE);
       this.saveData.character = char;
+      this.saveData.playerName = playerName.trim() || char;
       await this.saveManager.writeSave(this.saveData);
       this.enterWorld();
     };

@@ -17,7 +17,7 @@ export class UIManager {
   private onDialogueFinished?: () => void;
   private isWorld2Unlocked = false;
 
-  public onStartNewGame?: (char: CharacterId) => void;
+  public onStartNewGame?: (char: CharacterId, playerName: string) => void;
   public onContinueGame?: () => void;
   public onQualityChange?: (q: GraphicsQuality) => void;
   public onSensitivityChange?: (val: number) => void;
@@ -31,11 +31,24 @@ export class UIManager {
 
   private bindMenuEvents(): void {
     const charCards = document.querySelectorAll('.char-card');
+    const nameInput = document.getElementById('input-player-name') as HTMLInputElement | null;
+
+    const updateCardNames = () => {
+      const typed = nameInput?.value.trim() || '';
+      const firzaTitle = document.getElementById('card-name-Firza');
+      const fioTitle = document.getElementById('card-name-Fio');
+      if (firzaTitle) firzaTitle.textContent = this.selectedChar === 'Firza' && typed ? typed : 'Firza';
+      if (fioTitle) fioTitle.textContent = this.selectedChar === 'Fio' && typed ? typed : 'Fio';
+    };
+
+    nameInput?.addEventListener('input', updateCardNames);
+
     charCards.forEach((card) => {
       card.addEventListener('click', () => {
         charCards.forEach((c) => c.classList.remove('selected'));
         card.classList.add('selected');
         this.selectedChar = (card.getAttribute('data-char') as CharacterId) || 'Firza';
+        updateCardNames();
       });
     });
 
@@ -49,7 +62,9 @@ export class UIManager {
 
     document.getElementById('btn-confirm-char')?.addEventListener('click', () => {
       this.closeAllModals();
-      this.onStartNewGame?.(this.selectedChar);
+      const nameInput = document.getElementById('input-player-name') as HTMLInputElement | null;
+      const customName = nameInput?.value.trim() || this.selectedChar;
+      this.onStartNewGame?.(this.selectedChar, customName);
     });
 
     document.getElementById('btn-continue')?.addEventListener('click', () => {
@@ -125,7 +140,7 @@ export class UIManager {
     if (save) {
       continueBtn.disabled = false;
       preview.classList.remove('hidden');
-      preview.innerHTML = `Progres Tersimpan: <strong>${save.character}</strong> • Level ${save.level} • ${save.xp} XP • 🪙 ${save.coins}`;
+      preview.innerHTML = `Progres Tersimpan: <strong>${save.playerName?.trim() || save.character}</strong> • Level ${save.level} • ${save.xp} XP • 🪙 ${save.coins}`;
       this.selectedChar = save.character;
       this.isWorld2Unlocked = Boolean(save.world2Unlocked);
       (document.getElementById('select-quality') as HTMLSelectElement).value = save.settings.quality;
@@ -184,7 +199,7 @@ export class UIManager {
   }
 
   public updateHUD(save: SaveData, missionView: MissionStatusView): void {
-    document.getElementById('hud-char-name')!.textContent = save.character;
+    document.getElementById('hud-char-name')!.textContent = save.playerName?.trim() || save.character;
     document.getElementById('hud-level')!.textContent = String(save.level);
     document.getElementById('hud-coins')!.textContent = String(save.coins);
     document.getElementById('hud-stars')!.textContent = String(save.stars);

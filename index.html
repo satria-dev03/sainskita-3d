@@ -20,8 +20,8 @@
 
         <div id="save-preview" class="save-preview hidden"></div>
 
-        <div class="menu-buttons">
-          <button id="btn-start" class="btn btn-primary">Mulai Petualangan</button>
+       <div class="menu-buttons">
+      <button id="btn-start" class="btn btn-primary">Mulai Petualangan</button>
           <button id="btn-continue" class="btn btn-secondary" disabled>Lanjutkan</button>
           <div class="menu-grid">
             <button id="btn-char-select" class="btn btn-accent">Pilih Karakter</button>
@@ -41,18 +41,32 @@
         <h2>Pilih Penjelajah Sains</h2>
         <p class="modal-desc">Keduanya memiliki kemampuan seimbang untuk menjelajahi Pulau Pengetahuan.</p>
         <div class="char-grid">
-          <div class="char-card selected" data-char="Firza">
-            <div class="char-avatar raka-avatar">🧑🏽‍🔬</div>
-            <h3>Firza</h3>
-            <p>Penjelajah ceria dengan topi rimba hijau & ransel petualang.</p>
-          </div>
-          <div class="char-card" data-char="Fio">
-            <div class="char-avatar nara-avatar">👧🏽‍🔬</div>
-            <h3>Fio</h3>
-            <p>Penjelajah tangguh dengan topi kuning cerah & semangat riset tinggi.</p>
-          </div>
+        <div class="char-card selected" data-char="Firza">
+          <div class="char-avatar raka-avatar">🧑🏽‍🔬</div>
+          <h3 id="card-name-Firza">Firza</h3>
+          <p>Penjelajah ceria dengan topi rimba hijau & ransel petualang.</p>
         </div>
-        <div class="modal-actions">
+        <div class="char-card" data-char="Fio">
+          <div class="char-avatar nara-avatar">👩🏽‍🔬🔬</div>
+          <h3 id="card-name-Fio">Fio</h3>
+          <p>Penjelajah tangguh dengan topi kuning cerah & semangat riset tinggi.</p>
+        </div>
+      </div>
+
+      <div style="margin: 14px 0 6px; text-align: left;">
+        <label for="input-player-name" style="display:block; font-size:13px; font-weight:700; margin-bottom:5px; color:#1e293b;">
+          Nama Karaktermu (Bisa Diganti Sesuka Hati)
+        </label>
+        <input
+          id="input-player-name"
+          type="text"
+          maxlength="16"
+          placeholder="Ketik namamu (kosongkan = Firza / Fio)"
+          style="width:100%; box-sizing:border-box; padding:10px 12px; border:2px solid #cbd5e1; border-radius:10px; font-size:14px; outline:none;"
+        />
+      </div>
+
+      <div class="modal-actions">
           <button id="btn-confirm-char" class="btn btn-primary">Gunakan Karakter & Masuk Dunia</button>
           <button class="btn btn-neutral btn-close-modal">Batal</button>
         </div>
