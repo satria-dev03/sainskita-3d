@@ -63,7 +63,9 @@ export class SaveManager {
             resolve(null);
             return;
           }
-          resolve({
+   if ((raw as any).character === 'Raka') raw.character = 'Firza';
+   if ((raw as any).character === 'Nara') raw.character = 'Fio';
+   resolve({
             ...structuredClone(DEFAULT_SAVE),
             ...raw,
             inspectedOrgans: raw.inspectedOrgans || [],
