@@ -21,7 +21,7 @@ export class PlayerCharacter {
   constructor(characterId: CharacterId) {
     this.group = new THREE.Group();
 
-    const isRaka = characterId === 'Raka';
+    const isRaka = characterId === 'Firza';
     const shirtColor = isRaka ? 0x0284c7 : 0xf59e0b;
     const pantsColor = 0x334155;
     const skinColor = 0xfcd34d;

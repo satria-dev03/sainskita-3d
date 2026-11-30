@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export type CharacterId = 'Raka' | 'Nara';
+export type CharacterId = 'Firza' | 'Fio';
 export type GraphicsQuality = 'low' | 'medium' | 'high';
 
 export interface PlayerPosition {

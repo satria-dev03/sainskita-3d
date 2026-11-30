@@ -7,7 +7,7 @@ const SAVE_KEY = 'slot_1';
 
 export const DEFAULT_SAVE: SaveData = {
   id: SAVE_KEY,
-  character: 'Raka',
+  character: 'Firza',
   position: { x: 0, y: 0, z: 12 },
   xp: 0,
   level: 1,

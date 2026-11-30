@@ -11,7 +11,7 @@ import { CharacterId, GraphicsQuality, SaveData } from '../types/game';
 import { MissionStatusView } from '../systems/MissionSystem';
 
 export class UIManager {
-  private selectedChar: CharacterId = 'Raka';
+  private selectedChar: CharacterId = 'Firza';
   private dialogueQueue: string[] = [];
   private dialogueIndex = 0;
   private onDialogueFinished?: () => void;
@@ -34,7 +34,7 @@ export class UIManager {
       card.addEventListener('click', () => {
         charCards.forEach((c) => c.classList.remove('selected'));
         card.classList.add('selected');
-        this.selectedChar = (card.getAttribute('data-char') as CharacterId) || 'Raka';
+        this.selectedChar = (card.getAttribute('data-char') as CharacterId) || 'Firza';
       });
     });
 
